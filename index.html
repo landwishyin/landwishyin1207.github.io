@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>古典詞人性格心理測驗</title>
+
+<style>
+body {
+    font-family: "Noto Serif TC", serif;
+    margin: 0;
+    background: #faf7f2;
+    color: #333;
+}
+.page {
+    display: none;
+    padding: 40px;
+    text-align: center;
+}
+.active {
+    display: block;
+}
+button {
+    padding: 12px 24px;
+    margin: 12px;
+    border: none;
+    background: #c59d5f;
+    color: black;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover {
+    background: #a57f45;
+}
+
+.option-btn {
+    display: block;
+    margin: 20px auto;
+    padding: 14px 20px;
+    width: 85%;
+    max-width: 520px;
+    background: #eee;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+}
+.option-btn:hover {
+    background: #ddd;
+}
+
+.result-box {
+    background: #fff5e6;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: left;
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.result-box h3 {
+    margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 封面頁 -->
+<div class="page active" id="page1">
+  <h1>如果在古代，你會像誰呢？</h1>
+  <p style="font-size:1.1rem;">古代詞人格心理測驗</p>
+  <p style="margin-top:40px;">書卷墨香間，藏著你的靈魂氣質。</p>
+  <button onclick="goPage('page2')">開始</button>
+</div>
+
+<!-- Page 2 -->
+<div class="page" id="page2">
+    <h2>本測驗如何運作？</h2>
+    <p>以古代十大詞人為藍本，轉化為人格原型。</p>
+    <p>共有 15 題四選一問題，每個選項對應不同人格特質。</p>
+    <p>完成後，將匹配最接近你靈魂氣質的詞人。</p>
+    <p style="margin-top:30px;">準備好看看你的詞風屬於誰了嗎？</p>
+    <button onclick="startQuiz()">開始答題</button>
+</div>
+
+<!-- Quiz Page -->
+<div class="page" id="quizPage">
+    <h2 id="questionText"></h2>
+    <div id="options"></div>
+</div>
+
+<!-- Result Page -->
+<div class="page" id="resultPage">
+    <h2 id="resultTitle"></h2>
+    <div class="result-box" id="resultContent"></div>
+    <button onclick="location.reload()">再測一次</button>
+</div>
+
+
+<script>
+/* ----------- 切換頁面 ----------- */
+function goPage(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+/* ----------- 題目資料 ----------- */
+
+const questions = [
+{q:"面對日常，你最自然的節奏是？",a:[
+  {t:"細細感受每個情緒波動。",c:["LQZ","QG"]},
+  {t:"想讓每天都更充實、有進步。",c:["XQJ","OYX"]},
+  {t:"喜歡一切井然、優雅、有質感。",c:["ZBY","JK"]},
+  {t:"在平凡裡找靈感與趣味。",c:["ZX","SX"]}
+]},
+{q:"你心中的「美」最接近？",a:[
+  {t:"柔軟、易碎、令人動容的美。",c:["LQZ","QG"]},
+  {t:"大氣、力量、向上的美。",c:["XQJ","SX"]},
+  {t:"純白、孤高、清簡的美。",c:["JK"]},
+  {t:"會動起來、像畫面浮現的美。",c:["ZX"]}
+]},
+{q:"遇到困難時，你會？",a:[
+  {t:"情緒會先淹過來，但你會誠實面對。",c:["LQZ","LY"]},
+  {t:"開始歸納問題、行動解決。",c:["OYX","XQJ"]},
+  {t:"抽離、冷靜觀察、找規律。",c:["JK","ZBY"]},
+  {t:"轉成故事或靈感、笑著走過。",c:["SX","ZX"]}
+]},
+{q:"若能創作，你的風格像？",a:[
+  {t:"情感自然滲出、細膩動人。",c:["LQZ","QG"]},
+  {t:"豪放、深沉、富含力量。",c:["SX","XQJ"]},
+  {t:"精確、典雅、講究。",c:["ZBY","JK"]},
+  {t:"想像奔放、奇趣生動。",c:["ZX"]}
+]},
+{q:"與人相處，你特別看重？",a:[
+  {t:"心意與情感是否真誠。",c:["LQZ","QG","LY"]},
+  {t:"是否能互相成就、支持。",c:["OYX","XQJ"]},
+  {t:"儀態、分寸、美感。",c:["ZBY","JK"]},
+  {t:"是否自在、有趣。",c:["SX","ZX"]}
+]},
+{q:"你的直覺運作方式是？",a:[
+  {t:"依靠感受與心動。",c:["LQZ"]},
+  {t:"迅速決斷、直接行動。",c:["XQJ"]},
+  {t:"衡量細節、講求恰到好處。",c:["ZBY","JK"]},
+  {t:"跳出框架、靈光乍現。",c:["ZX"]}
+]},
+{q:"面對愛情，你的步調？",a:[
+  {t:"深情、專注、全心投入。",c:["QG","LY"]},
+  {t:"珍惜但不強求，能放下。",c:["SX","OYX"]},
+  {t:"浪漫但保持距離。",c:["LY","JK"]},
+  {t:"獨特難懂，需要慢慢理解。",c:["ZX"]}
+]},
+{q:"理想的休息時刻？",a:[
+  {t:"柔和安靜、能沉澱心情。",c:["QG"]},
+  {t:"活力充足，有挑戰也不怕。",c:["XQJ"]},
+  {t:"清雅、素淨、儀式感滿分。",c:["JK","ZBY"]},
+  {t:"自在、放空、自由發想。",c:["SX","ZX"]}
+]},
+{q:"你處理失敗的方式？",a:[
+  {t:"深深感受，再緩緩痊癒。",c:["LQZ","LY"]},
+  {t:"整理心情後繼續衝刺。",c:["XQJ"]},
+  {t:"分析原因、吸取教訓。",c:["OYX","ZBY"]},
+  {t:"用幽默化解，成為故事。",c:["SX"]}
+]},
+{q:"團隊裡的你像？",a:[
+  {t:"氣氛調和者、陪伴者。",c:["QG","LY"]},
+  {t:"決策者、推進者。",c:["XQJ","OYX"]},
+  {t:"細節把關者。",c:["ZBY"]},
+  {t:"點子發想者。",c:["ZX","SX"]}
+]},
+{q:"你最欣賞的能力？",a:[
+  {t:"溫柔與體貼。",c:["LQZ","QG"]},
+  {t:"行動與效率。",c:["XQJ"]},
+  {t:"審美與判斷。",c:["JK","ZBY"]},
+  {t:"創意與幽默。",c:["SX","ZX"]}
+]},
+{q:"做決定時，你偏向？",a:[
+  {t:"感受與情緒。",c:["LQZ"]},
+  {t:"現實與長遠考量。",c:["OYX"]},
+  {t:"完美度與風險。",c:["ZBY","JK"]},
+  {t:"靈感與直覺。",c:["ZX"]}
+]},
+{q:"你的生活步調？",a:[
+  {t:"柔軟、慢步、重感受。",c:["LQZ","QG"]},
+  {t:"積極、有目標。",c:["XQJ","OYX"]},
+  {t:"清簡、自律、有格調。",c:["JK"]},
+  {t:"自由、有彈性。",c:["ZX","SX"]}
+]},
+{q:"最不能忍受？",a:[
+  {t:"冷漠與缺乏情感。",c:["QG"]},
+  {t:"無效率與拖延。",c:["XQJ"]},
+  {t:"雜亂、粗糙、沒美感。",c:["ZBY"]},
+  {t:"無趣、循規蹈矩。",c:["ZX"]}
+]},
+{q:"你希望被記得為？",a:[
+  {t:"柔情而細膩的人。",c:["LQZ","QG"]},
+  {t:"熱血、能影響他人的人。",c:["XQJ","SX"]},
+  {t:"高雅、有品味的人。",c:["JK","ZBY"]},
+  {t:"有靈性、獨具創意的人。",c:["ZX"]}
+]}
+];
+
+/* ----------- 結果資料 ----------- */
+
+const results = {
+LQZ:{name:"李清照人格｜感性細膩型",poet:"李清照",traits:["感受深刻","情緒敏銳","擅長捕捉細微心境","對美極度敏感","真誠、柔軟"],quote:"「物是人非事事休」《武陵春》",advice:"允許情緒流動，多給自己溫柔的空間。"},
+QG:{name:"秦觀人格｜溫柔深情型",poet:"秦觀",traits:["體貼","善解人意","柔和細緻","對感情投入"],quote:"「淚眼問花花不語」《踏莎行》",advice:"記得照顧自己，把溫柔也留給自身。"},
+LY:{name:"李煜人格｜藝術憂鬱型",poet:"李煜",traits:["深情易感","藝術直覺強","內心戲豐富","孤獨而優雅"],quote:"「剪不斷，理還亂」《相見歡》",advice:"將情緒化為創作，而非壓抑。"},
+LYE:{name:"柳永人格｜浪漫共感型",poet:"柳永",traits:["情感豐富","善於共感","喜歡煙火氣與故事性","浪漫貼心"],quote:"「今宵酒醒何處」《雨霖鈴》",advice:"保持浪漫，也記得照顧自身界線。"},
+SX:{name:"蘇軾人格｜豪放樂觀型",poet:"蘇軾",traits:["豁達","幽默感強","抗壓力高","看得開"],quote:"「大江東去，浪淘盡」《念奴嬌》",advice:"你的樂觀會照亮他人，也要留心自己的疲憊。"},
+XQJ:{name:"辛棄疾人格｜英氣行動派",poet:"辛棄疾",traits:["行動力強","有使命感","勇敢","意志堅定"],quote:"「想當年，金戈鐵馬」《永遇樂》",advice:"在奮鬥之外，也給自己喘息的餘裕。"},
+OYX:{name:"歐陽修人格｜沉穩豁達型",poet:"歐陽修",traits:["理性","成熟","平衡感佳","能帶來安定"],quote:"「人生自是有情痴」《玉樓春》",advice:"你的穩定是他人的依靠，也要記得尋找屬於自己的樂趣。"},
+ZBY:{name:"周邦彥人格｜精緻完美主義者",poet:"周邦彥",traits:["講究","注重細節","審美高","完美主義"],quote:"「柳陰直，煙裡絲絲弄碧」《蘭陵王》",advice:"適度放鬆完美標準，偶爾也允許自己不必完美。"},
+JK:{name:"姜夔人格｜冷感雅致型",poet:"姜夔",traits:["清冷","極簡","自律","輕盈高雅"],quote:"「二十四橋仍在」《揚州慢》",advice:"你值得被理解，也值得讓世界看到你的溫度。"},
+ZX:{name:"張先人格｜靈動想像型",poet:"張先",traits:["腦洞大","想像力強","幽默","視野跳脫"],quote:"「雲破月來花弄影」《天仙子》",advice:"你的創意是天賦，要勇於實踐你的奇思妙想。"}
+};
+
+/* ----------- 答題流程 ----------- */
+
+let current = 0;
+let score = {};
+
+function startQuiz() {
+    score = {};
+    current = 0;
+    goPage("quizPage");
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = questions[current];
+    document.getElementById("questionText").innerText = q.q;
+
+    const optBox = document.getElementById("options");
+    optBox.innerHTML = "";
+
+    q.a.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = opt.t;
+        btn.onclick = () => {
+            opt.c.forEach(code => {
+                score[code] = (score[code] || 0) + 1;
+            });
+            next();
+        };
+        optBox.appendChild(btn);
+    });
+}
+
+function next() {
+    current++;
+    if (current >= questions.length) {
+        showResult();
+    } else {
+        loadQuestion();
+    }
+}
+
+/* ----------- 結果計算 ----------- */
+
+function showResult() {
+    // 找最高分
+    let best = null;
+    let bestScore = -1;
+
+    for (let key in score) {
+        if (score[key] > bestScore) {
+            best = key;
+            bestScore = score[key];
+        }
+    }
+
+    const r = results[best];
+
+    document.getElementById("resultTitle").innerText = r.name;
+
+    document.getElementById("resultContent").innerHTML =
+        `<h3>詩人：${r.poet}</h3>
+         <p><b>特質：</b>${r.traits.join("、")}</p>
+         <p><b>代表意境：</b>${r.quote}</p>
+         <p><b>給你的建議：</b>${r.advice}</p>`;
+
+    goPage("resultPage");
+}
+</script>
+
+</body>
+</html>
